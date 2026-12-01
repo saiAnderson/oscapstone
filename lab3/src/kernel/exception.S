@@ -80,7 +80,7 @@ exception_vector_table:
     /* Group 3: Lower EL with AArch64 */
     .align 7 
     Lower_EL_AArch64:
-            b . //sync_handler
+            b exception_handler //sync_handler
          
         .align 7 
             b . //irq_handler

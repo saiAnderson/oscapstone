@@ -26,13 +26,13 @@ static uint64_t get_current_el(void)
 static uint64_t get_vbar_el1(void)
 {
     uint64_t Vector_table;
-    // TODO: Read VBAR_EL1
+    // Read VBAR_EL1
     __asm__ volatile (
         "mrs %0, VBAR_EL1":
         "=r"(Vector_table)
     );
 
-    // TODO: Return Vector Table Address
+    // Return Vector Table Address
     return Vector_table;
 }
 
@@ -226,5 +226,5 @@ void kernel_main(void *dtb)
     }
     uart_puts("==================================\r\n");
     
-    shell_run(dtb);
+    shell_run(dtb, (void *)(uintptr_t)ramdisk_info.start);
 }

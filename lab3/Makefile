@@ -93,7 +93,8 @@ KERNEL_OBJS := $(KERNEL_BUILD_DIR)/boot.o \
 			   $(KERNEL_BUILD_DIR)/cpio.o \
 			   $(KERNEL_BUILD_DIR)/dtb.o \
 			   $(KERNEL_BUILD_DIR)/exception.o \
-			   $(KERNEL_BUILD_DIR)/exception_handler.o
+			   $(KERNEL_BUILD_DIR)/exception_handler.o \
+			   $(KERNEL_BUILD_DIR)/user_mode.o
 
 KERNEL_ELF := $(KERNEL_BUILD_DIR)/kernel8.elf
 KERNEL_IMG := $(KERNEL_BUILD_DIR)/kernel8.img
@@ -236,6 +237,10 @@ $(KERNEL_BUILD_DIR)/exception_handler.o: \
 	| $(KERNEL_BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
+# src/kernel/user_mode.S -> build/kernel/user_mode.o
+$(KERNEL_BUILD_DIR)/user_mode.o: $(KERNEL_SRC_DIR)/user_mode.S | $(KERNEL_BUILD_DIR)
+	$(CC) $(ASFLAGS) -c $< -o $@
+
 # ============================================================
 # Kernel linking
 # ============================================================
@@ -321,3 +326,25 @@ inspect-kernel: $(KERNEL_ELF)
 
 clean:
 	rm -rf $(BUILD_DIR)
+
+
+
+# User program
+USER_BUILD_DIR := $(BUILD_DIR)/user
+USER_OBJ := $(USER_BUILD_DIR)/program.o
+USER_ELF := $(USER_BUILD_DIR)/user.elf
+USER_IMG := $(USER_BUILD_DIR)/user.img
+
+.PHONY: user-program
+
+user-program: $(USER_IMG)
+
+$(USER_OBJ): user/program.S
+	mkdir -p $(USER_BUILD_DIR)
+	$(CC) $(ASFLAGS) -c $< -o $@
+
+$(USER_ELF): $(USER_OBJ)
+	$(LD) -e _start -o $@ $<
+
+$(USER_IMG): $(USER_ELF)
+	$(OBJCOPY) -O binary -j .text $< $@
