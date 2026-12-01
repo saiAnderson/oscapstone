@@ -61,5 +61,17 @@ SECTIONS
     __stack_top = .;
   }
 
+  . = ALIGN(16);
+  .user_stack (NOLOAD) : {
+    /* Define user stack bottom */
+    __user_stack_bottom = .;
+
+    /* Reserve 16 KiB */
+    . += 16K;
+
+    /*  Define user stack top */
+    __user_stack_top = .;
+  }
+
   __kernel_end = .;
 }
