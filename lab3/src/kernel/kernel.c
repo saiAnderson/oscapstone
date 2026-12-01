@@ -3,6 +3,7 @@
 #include "mailbox.h"
 #include "cpio.h"
 #include "dtb.h"
+#include "exception_handler.h"
 #include <stddef.h>
 
 // [Reserved] [EL] [Reserved]
@@ -147,12 +148,13 @@ void kernel_main(void *dtb)
 
     uart_puts("Before exception\n");
 
-    // TODO: 使用 Inline Assembly 執行 svc #0
+    // 使用 Inline Assembly 執行 svc #0
     __asm__ volatile (
         "svc #0"
     );
 
     uart_puts("After exception\n");
+
 
     // ==================
     // dtb

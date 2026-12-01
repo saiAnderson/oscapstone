@@ -69,7 +69,6 @@ ASFLAGS := -g
 BOOT_LINKER_SCRIPT := $(LINKER_DIR)/bootloader.ld
 KERNEL_LINKER_SCRIPT := $(LINKER_DIR)/kernel.ld
 
-
 # ============================================================
 # Bootloader objects and outputs
 # ============================================================
@@ -93,7 +92,8 @@ KERNEL_OBJS := $(KERNEL_BUILD_DIR)/boot.o \
                $(KERNEL_BUILD_DIR)/mailbox.o \
 			   $(KERNEL_BUILD_DIR)/cpio.o \
 			   $(KERNEL_BUILD_DIR)/dtb.o \
-			   $(KERNEL_BUILD_DIR)/exception.o
+			   $(KERNEL_BUILD_DIR)/exception.o \
+			   $(KERNEL_BUILD_DIR)/exception_handler.o
 
 KERNEL_ELF := $(KERNEL_BUILD_DIR)/kernel8.elf
 KERNEL_IMG := $(KERNEL_BUILD_DIR)/kernel8.img
@@ -120,7 +120,6 @@ all: bootloader kernel
 bootloader: $(BOOT_IMG)
 
 kernel: $(KERNEL_IMG)
-
 
 # ============================================================
 # Build directories
@@ -185,6 +184,7 @@ $(KERNEL_BUILD_DIR)/kernel.o: \
 	$(INCLUDE_DIR)/mailbox.h \
 	$(INCLUDE_DIR)/cpio.h \
 	$(INCLUDE_DIR)/dtb.h \
+	$(INCLUDE_DIR)/exception_handler.h \
 	| $(KERNEL_BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
@@ -227,6 +227,14 @@ $(KERNEL_BUILD_DIR)/dtb.o: \
 # src/kernel/exception.S -> build/kernel/exception.o
 $(KERNEL_BUILD_DIR)/exception.o: $(KERNEL_SRC_DIR)/exception.S | $(KERNEL_BUILD_DIR)
 	$(CC) $(ASFLAGS) -c $< -o $@
+
+# src/kernel/exception_handler.c -> build/kernel/exception_handler.o
+$(KERNEL_BUILD_DIR)/exception_handler.o: \
+	$(KERNEL_SRC_DIR)/exception_handler.c \
+	$(INCLUDE_DIR)/exception_handler.h \
+	$(INCLUDE_DIR)/uart.h \
+	| $(KERNEL_BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
 
 # ============================================================
 # Kernel linking
